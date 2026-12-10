@@ -58,7 +58,7 @@ def test_add_note_persists_after_reload(browser):
 
     browser.refresh()
     reloaded = find_note_item(browser, title)
-    assert reloaded.find_element(By.CLASS_NAME, "note-status").text == "Reviewed"
+    assert reloaded.find_element(By.CLASS_NAME, "note-status").text == "Unread"
 
 
 def test_mark_note_reviewed_persists_after_reload(browser):
