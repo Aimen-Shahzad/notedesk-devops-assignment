@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NoteDesk &mdash; Course Reading Tracker</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7f8;
+      --surface: #ffffff;
+      --ink: #132026;
+      --muted: #526670;
+      --border: #d5e0e5;
+      --accent: #0f766e;
+      --accent-dark: #115e59;
+      --badge-open-bg: #fef3c7;
+      --badge-open-ink: #92400e;
+      --badge-done-bg: #dcfce7;
+      --badge-done-ink: #166534;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(120deg, #0f766e, #155e75);
+      color: #fff;
+      padding: 1.75rem 1.25rem;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    header h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.8rem;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      margin: 0;
+      opacity: 0.9;
+      font-size: 0.95rem;
+    }
+    main {
+      max-width: 780px;
+      margin: 1.5rem auto 3rem;
+      padding: 0 1.25rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 2px 8px rgba(19, 32, 38, 0.04);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 140px 1fr auto;
+      gap: 0.65rem;
+      align-items: center;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    input[type="text"]:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent);
+    }
+    button {
+      padding: 0.6rem 1rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-dark); }
+    button.secondary {
+      background: #e2ecef;
+      color: var(--ink);
+      padding: 0.4rem 0.75rem;
+      font-size: 0.85rem;
+    }
+    button.secondary:hover { background: #cbdbe0; }
+    ul.notes-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    ul.notes-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    ul.notes-list li:last-child { border-bottom: none; }
+    .note-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .note-course {
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #075985;
+      padding: 0.18rem 0.5rem;
+      border-radius: 6px;
+    }
+    .note-title { font-weight: 500; }
+    .note-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .note-status {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+    .status-unread {
+      background: var(--badge-open-bg);
+      color: var(--badge-open-ink);
+    }
+    .status-reviewed {
+      background: var(--badge-done-bg);
+      color: var(--badge-done-ink);
+    }
+    .empty {
+      color: var(--muted);
+      margin: 0.5rem 0;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>NoteDesk</h1>
+      <p>Course reading notes backed by PostgreSQL &middot; CSC336 DevOps CI/CD</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <form class="form-grid" action="{{ url_for('create_note') }}" method="post">
+        <input id="course" name="course" type="text" placeholder="Course (e.g. CSC336)" value="CSC336" maxlength="24">
+        <input id="title" name="title" type="text" placeholder="Add a lecture or reading note..." maxlength="140" required>
+        <button id="add-note" type="submit">Add Note</button>
+      </form>
+    </section>
+
+    <section class="card">
+      {% if notes %}
+        <ul class="notes-list" id="notes-list">
+          {% for note_id, course, title, reviewed in notes %}
+            <li data-status="{{ 'reviewed' if reviewed else 'unread' }}">
+              <div class="note-meta">
+                <span class="note-course">{{ course }}</span>
+                <span class="note-title">{{ title }}</span>
+              </div>
+              <div class="note-actions">
+                <span class="note-status {{ 'status-reviewed' if reviewed else 'status-unread' }}">{{ 'Reviewed' if reviewed else 'Unread' }}</span>
+                {% if not reviewed %}
+                  <form action="{{ url_for('mark_reviewed', note_id=note_id) }}" method="post">
+                    <button class="secondary" type="submit">Mark reviewed</button>
+                  </form>
+                {% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">No reading notes saved yet. Add your first note above.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
