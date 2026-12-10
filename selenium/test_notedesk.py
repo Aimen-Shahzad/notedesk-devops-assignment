@@ -79,5 +79,7 @@ def test_multiple_course_notes_persist(browser):
     submit_note(browser, "SWE312", second)
 
     browser.refresh()
-    assert find_note_item(browser, first).find_element(By.CLASS_NAME, "note-course").text == "CSC336"
-    assert find_note_item(browser, second).find_element(By.CLASS_NAME, "note-course").text == "SWE312"
+    first_item = find_note_item(browser, first)
+    second_item = find_note_item(browser, second)
+    assert first_item.find_element(By.CLASS_NAME, "note-course").text == "CSC336"
+    assert second_item.find_element(By.CLASS_NAME, "note-course").text == "SWE312"
